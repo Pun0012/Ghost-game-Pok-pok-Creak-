@@ -7,8 +7,10 @@
 const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto');
 const PORT=parseInt(process.env.PORT,10)||3000;
 const PUB=fs.existsSync(path.join(__dirname,'public','index.html'))?path.join(__dirname,'public'):__dirname;
-let ADMIN_CODE=process.env.ADMIN_CODE;
-if(!ADMIN_CODE){ADMIN_CODE='RB-'+crypto.randomBytes(5).toString('hex').toUpperCase();console.warn('[เตือน] ยังไม่ได้ตั้ง ADMIN_CODE — สุ่มรหัสชั่วคราวสำหรับรอบนี้: "'+ADMIN_CODE+'" (ตั้ง ADMIN_CODE ใน Environment ของโฮสต์เพื่อใช้รหัสถาวร)');}
+// รหัสเริ่มต้นตามที่เจ้าของเกมกำหนด (รองรับภาษาไทย)
+const DEFAULT_ADMIN_CODE='สุดหล่อ';
+let ADMIN_CODE=String(process.env.ADMIN_CODE||DEFAULT_ADMIN_CODE).normalize('NFC').trim();
+if(!process.env.ADMIN_CODE)console.warn('[เตือน] ใช้รหัสแอดมินเริ่มต้น "สุดหล่อ" — แนะนำให้ตั้ง ADMIN_CODE ใหม่ใน Environment ของโฮสต์');
 const MAX_PEERS=8,MAX_MSG=32*1024,MAX_PRESENCE=48*1024,RATE=80;
 const MIME={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.ico':'image/x-icon','.mp3':'audio/mpeg','.json':'application/json'};
 const PRIVATE=/^\/(server\.js|package\.json|render\.yaml|README\.md|\.gitignore)$/;
@@ -18,9 +20,10 @@ const fails=new Map();      // ip -> {n,until,t}
 let nextId=1;
 
 function ipOf(req){return String(req.headers['x-forwarded-for']||req.socket.remoteAddress||'').split(',')[0].trim();}
+function normalizeAdminCode(code){return String(code||'').normalize('NFC').trim().toUpperCase();}
 function checkCode(code){
-  const a=crypto.createHash('sha256').update(String(code||'').trim().toUpperCase()).digest();
-  const b=crypto.createHash('sha256').update(ADMIN_CODE.toUpperCase()).digest();
+  const a=crypto.createHash('sha256').update(normalizeAdminCode(code)).digest();
+  const b=crypto.createHash('sha256').update(normalizeAdminCode(ADMIN_CODE)).digest();
   return crypto.timingSafeEqual(a,b);
 }
 function tryAuth(ip,code){

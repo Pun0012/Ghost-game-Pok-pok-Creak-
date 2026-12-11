@@ -48,7 +48,7 @@
 node server.js
 # เปิด http://localhost:3000
 ```
-ถ้าไม่ตั้ง `ADMIN_CODE` เซิร์ฟเวอร์จะสุ่มรหัสชั่วคราวและพิมพ์ในหน้าต่าง log ทุกครั้งที่เริ่ม ตั้งรหัสถาวรได้ดังนี้
+ถ้าไม่ตั้ง `ADMIN_CODE` ระบบจะใช้รหัสเริ่มต้นภาษาไทย `สุดหล่อ` (รองรับการพิมพ์ภาษาไทยโดยตรง) ตั้งรหัสอื่นถาวรได้ดังนี้
 ```bash
 ADMIN_CODE="รหัสที่เดายาก" node server.js
 ```
@@ -69,7 +69,8 @@ git push -u origin main
 ## Deploy บน Render
 1. ใน Render เลือก **New → Blueprint** (หรือ Web Service) แล้วเชื่อมกับ repo นี้ — มี `render.yaml` ให้แล้ว
 2. ตั้ง Environment Variable `ADMIN_CODE` เป็นรหัสใหม่ที่เดายาก
-3. เปิดลิงก์ที่ Render ให้ ตรวจสุขภาพที่ `/healthz`
+3. ตั้ง Environment Variable `ADMIN_CODE` เป็น `สุดหล่อ` หากต้องการใช้รหัสนี้บน Render (ค่า Environment บนโฮสต์จะมีสิทธิ์เหนือค่าตั้งต้น)
+4. เปิดลิงก์ที่ Render ให้ ตรวจสุขภาพที่ `/healthz`
 
 ## โครงสร้างไฟล์
 ```

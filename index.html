@@ -1233,7 +1233,9 @@ function updatePlayer(dt,now){
     if(S.auto)mz=1;
     mx+=touch.mx;mz+=touch.mz;const l=Math.hypot(mx,mz);if(l>1){mx/=l;mz/=l;}
   }
-  const run=!frozen&&(keys.ShiftLeft||keys.ShiftRight||touch.run)&&mz>0.1;S.run=!!run;
+  // วิ่งได้ทุกทิศทางเมื่อกด Shift/ปุ่มวิ่ง ไม่จำกัดเฉพาะการเดินไปข้างหน้า
+  const hasMove=Math.hypot(mx,mz)>0.1;
+  const run=!frozen&&hasMove&&(keys.ShiftLeft||keys.ShiftRight||touch.run);S.run=!!run;
   const sp=(run?5.5:3.3)*(S.fast?1.8:1)*S.speedMul*(S.down?0:1);
   const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),rx=Math.cos(P.yaw),rz=-Math.sin(P.yaw);
   let vx=(fx*mz+rx*mx)*sp,vz=(fz*mz+rz*mx)*sp;
@@ -1704,7 +1706,7 @@ function wireInput(){
   // จอสัมผัส: จอยซ้าย + ลากมองขวา
   const joy=$('joy'),BASE=$('joyBase'),KN=BASE.firstElementChild;let jid=null,jo=null;
   const jc=()=>{const r=BASE.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2};};
-  const jmove=e=>{let dx=(e.clientX-jo.x)/52,dy=(e.clientY-jo.y)/52;const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l;}touch.mx=dx;touch.mz=-dy;KN.style.transform='translate('+dx*40+'px,'+dy*40+'px)';};
+  const jmove=e=>{const radius=Math.max(36,BASE.getBoundingClientRect().width*0.34);let dx=(e.clientX-jo.x)/radius,dy=(e.clientY-jo.y)/radius;const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l;}touch.mx=dx;touch.mz=-dy;KN.style.transform='translate('+dx*40+'px,'+dy*40+'px)';};
   joy.addEventListener('pointerdown',e=>{if(jid!==null)return;jid=e.pointerId;jo={x:e.clientX,y:e.clientY};{const hw=BASE.offsetWidth/2,hh=BASE.offsetHeight/2;BASE.style.left=(jo.x-hw)+'px';BASE.style.top=(jo.y-hh)+'px';BASE.style.bottom='auto';}try{joy.setPointerCapture(e.pointerId);}catch(x){}jmove(e);e.preventDefault();});
   joy.addEventListener('pointermove',e=>{if(e.pointerId===jid)jmove(e);});
   const jend=e=>{if(e.pointerId!==jid)return;jid=null;touch.mx=0;touch.mz=0;KN.style.transform='';BASE.style.left='';BASE.style.top='';BASE.style.bottom='';};
